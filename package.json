@@ -1,0 +1,100 @@
+{
+  "name": "@kazeful/uni-form",
+  "type": "module",
+  "version": "0.0.0",
+  "packageManager": "pnpm@9.5.0",
+  "description": "uni form component for vue.js 2-3",
+  "author": "kazeful",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kazeful/uni-form"
+  },
+  "bugs": "https://github.com/kazeful/uni-form/issues",
+  "keywords": [
+    "starter",
+    "boilerplate",
+    "vue",
+    "vue3",
+    "component",
+    "ui",
+    "frontend"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "unpkg": "./dist/index.umd.cjs",
+  "jsdelivr": "./dist/index.umd.cjs",
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "nr switch2 && vite build",
+    "switch2": "vue-demi-switch 2",
+    "switch3": "vue-demi-switch 3",
+    "dev": "vite --port 3333 --open",
+    "lint": "eslint .",
+    "prepublishOnly": "pnpm build",
+    "release": "bumpp && npm publish",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest",
+    "up": "taze major -I",
+    "postinstall": "npx simple-git-hooks"
+  },
+  "peerDependencies": {
+    "@vue/composition-api": "^1.0.0-rc.1",
+    "vue": "^2.0.0 || >=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@vue/composition-api": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@vueuse/core": "^10.11.0",
+    "element-plus": "^2.7.7",
+    "lodash-es": "^4.17.21",
+    "vue-demi": "^0.14.8",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^2.23.1",
+    "@iconify-json/carbon": "^1.1.36",
+    "@types/node": "^20.14.11",
+    "@unocss/eslint-config": "^0.61.5",
+    "@unocss/reset": "^0.61.5",
+    "@vitejs/plugin-vue": "^5.0.5",
+    "@vue-macros/volar": "^0.23.1",
+    "@vue/test-utils": "^2.4.6",
+    "bumpp": "^9.4.1",
+    "eslint": "^9.7.0",
+    "jsdom": "^24.1.1",
+    "lint-staged": "^15.2.7",
+    "pnpm": "^9.5.0",
+    "simple-git-hooks": "^2.11.1",
+    "taze": "^0.16.1",
+    "typescript": "^5.5.3",
+    "unocss": "^0.61.5",
+    "unplugin-auto-import": "^0.18.0",
+    "unplugin-vue-components": "^0.27.3",
+    "unplugin-vue-macros": "^2.9.5",
+    "vite": "^5.3.4",
+    "vitest": "^2.0.3",
+    "vue": "^3.4.33",
+    "vue-tsc": "^2.0.26"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm lint-staged"
+  },
+  "lint-staged": {
+    "*": "eslint --fix"
+  }
+}
