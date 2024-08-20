@@ -4,8 +4,6 @@ import type { ExtractPropTypes, PropType, VNode } from 'vue-demi'
 import { Vue2, computed, defineComponent, getCurrentInstance, h, useSlots } from 'vue-demi'
 import defOptions from '~/defOptions'
 
-console.log(Vue2, 'Vue2')
-
 interface Option {
   col: Record<string, any>
   formItem: Record<string, any>
@@ -53,8 +51,6 @@ export default defineComponent({
     const nonEventAttrs = computed(() => omitOn(attrs))
     const nativeListeners: Record<string, unknown> = {}
 
-    console.log(getCurrentInstance(), 'getCurrentInstance()')
-
     // @ts-expect-error listeners for Vue 2 compatibility
     const listeners = getCurrentInstance().proxy.$listeners
 
@@ -95,10 +91,12 @@ export default defineComponent({
 
     formAttrs.ref = 'uniForm'
 
+    // vue3 recommend using function slots to optimize performance
     function factory(vnode: VNode | VNode[]) {
       return Vue2 ? vnode : () => vnode
     }
 
+    // https://v3-migration.vuejs.org/zh/breaking-changes/render-function-api.html
     return () => h(formComponent, formAttrs, factory([
       h(rowComponent, rowAttrs, factory(props.options.map((option) => {
         const { formItem } = option
@@ -159,6 +157,7 @@ export default defineComponent({
                 default: () => slots[`${formItem.prop}`] ? slots[`${formItem.prop}`](option) : h(option.is, data),
               }
         )
+        // FIXME el-col must return an array node
         return h(colComponent, colAttrs, factory([h(formItemComponent, formItemAttrs, formItemContent)]))
       }))),
       slots.default && slots.default(),

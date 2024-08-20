@@ -36,8 +36,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "nr switch2 && vite build",
+    "build": "nr switch2.7 && vite build",
     "switch2": "vue-demi-switch 2",
+    "switch2.7": "vue-demi-switch 2.7",
     "switch3": "vue-demi-switch 3",
     "dev": "vite --port 3333 --open",
     "lint": "eslint .",
