@@ -1,5 +1,5 @@
 import { ElCol, ElForm, ElFormItem, ElRow } from 'element-plus'
-import type { Component } from 'vue-demi'
+import type { Component, InjectionKey } from 'vue-demi'
 import { Vue2 } from 'vue-demi'
 
 export interface Options {
@@ -9,11 +9,13 @@ export interface Options {
   colComponent: string | Component
 }
 
-const options: Options = {
+export const uniFormOptionsKey: InjectionKey<Options> = Symbol('uniFormOptions')
+
+const defaultOptions: Options = {
   formComponent: Vue2 ? 'ElForm' : ElForm,
   formItemComponent: Vue2 ? 'ElFormItem' : ElFormItem,
   rowComponent: Vue2 ? 'ElRow' : ElRow,
   colComponent: Vue2 ? 'ElCol' : ElCol,
 }
 
-export default options
+export default defaultOptions

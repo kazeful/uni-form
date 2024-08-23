@@ -1,14 +1,23 @@
 import { isPlainObject } from 'lodash-es'
-import defOptions from './defOptions'
-import type { Options } from './defOptions'
+import type { App } from 'vue-demi'
+import defaultOptions from './defOptions'
+import { type Options, uniFormOptionsKey } from './defOptions'
 import UniForm from '~/components/UniForm.vue'
 
-UniForm.install = (app, options: Partial<Options>) => {
+type PluginInstall = (app: App, options?: Partial<Options>) => App
+
+const install: PluginInstall = (app, options = {}) => {
   if (isPlainObject(options)) {
-    Object.assign(defOptions, options)
+    const mergedOptions: Options = { ...defaultOptions, ...options }
+    app.provide(uniFormOptionsKey, mergedOptions)
   }
 
   return app
 }
 
-export default UniForm
+const componentWithInstall = UniForm as typeof UniForm & { install: PluginInstall }
+componentWithInstall.install = install
+
+export type { Options }
+export { uniFormOptionsKey }
+export default componentWithInstall

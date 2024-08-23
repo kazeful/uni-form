@@ -1,17 +1,16 @@
 <script lang="ts">
 import { omitBy, pickBy } from 'lodash-es'
-import type { ExtractPropTypes, PropType, VNode } from 'vue-demi'
-import { Vue2, computed, defineComponent, getCurrentInstance, h, useSlots } from 'vue-demi'
-import defOptions from '~/defOptions'
+import type { Component, ExtractPropTypes, PropType, VNode } from 'vue-demi'
+import { Vue2, computed, defineComponent, getCurrentInstance, h, inject, useSlots } from 'vue-demi'
+import defaultOptions, { type Options, uniFormOptionsKey } from '~/defOptions'
 
 interface Option {
   col: Record<string, any>
   formItem: Record<string, any>
   input: Record<string, any>
-  is: string
-  // next: () => Option
+  is: string | Component
+  // next: (model: Record<string, any>) => Option
 }
-
 const UniFormProps = {
   model: {
     type: Object as PropType<Record<string, any>>,
@@ -71,7 +70,9 @@ export default defineComponent({
 
     const { class: classattr, style, ...realNonEventAttrs } = nonEventAttrs.value
 
-    const { formComponent, formItemComponent, rowComponent, colComponent } = defOptions
+    // Use injected options with fallback to default
+    const options = inject<Options>(uniFormOptionsKey, { ...defaultOptions })
+    const { formComponent, formItemComponent, rowComponent, colComponent } = options
 
     // Vue 3 and Vue 2 have different vnode props format:
     // See https://v3-migration.vuejs.org/breaking-changes/render-function-api.html#vnode-props-format
@@ -97,71 +98,81 @@ export default defineComponent({
     }
 
     // https://v3-migration.vuejs.org/zh/breaking-changes/render-function-api.html
-    return () => h(formComponent, formAttrs, factory([
-      h(rowComponent, rowAttrs, factory(props.options.map((option) => {
-        const { formItem } = option
+    return () => {
+      const defaultSlot = typeof slots?.default === 'function' ? slots.default() : undefined
+      const children = [
+        h(rowComponent, rowAttrs, factory(props.options.map((option) => {
+          const { formItem } = option
 
-        const colAttrs = (
-          Vue2
-            ? { props: { ...option.col } }
-            : { ...option.col }
-        ) as any
+          const colAttrs = (
+            Vue2
+              ? { props: { ...option.col } }
+              : { ...option.col }
+          ) as any
 
-        const attrs = omitBy(option.input, (_, key) => key.startsWith('on'))
-        const listeners = pickBy(option.input, (_, key) => key.startsWith('on'))
-        const realListeners = Object.create(null)
-        Object.keys(listeners).forEach((key) => {
-          realListeners[key.slice(2).toLocaleLowerCase()] = listeners[key]
-        })
+          const attrs = omitBy(option.input, (_, key) => key.startsWith('on'))
+          const listeners = pickBy(option.input, (_, key) => key.startsWith('on'))
+          const realListeners = Object.create(null)
+          Object.keys(listeners).forEach((key) => {
+            realListeners[key.slice(2).toLocaleLowerCase()] = listeners[key]
+          })
 
-        const data = (
-          Vue2
-            ? {
-                props: {
-                  ...attrs,
-                  value: props.model[formItem.prop],
-                },
-                on: {
-                  ...realListeners,
-                  input: (value: any) => {
-                    props.model[formItem.prop] = value
+          const data = (
+            Vue2
+              ? {
+                  props: {
+                    ...attrs,
+                    value: props.model[formItem.prop],
                   },
-                },
-              }
-            : {
-                ...option.input,
-                'modelValue': props.model[formItem.prop],
-                'onUpdate:modelValue': (value: any) => {
-                  props.model[formItem.prop] = value
-                },
-              }
-        )
+                  on: {
+                    ...realListeners,
+                    'update:value': (value: any) => {
+                      props.model[formItem.prop]! = value
+                    },
+                  },
+                }
+              : {
+                  ...option.input,
+                  'modelValue': props.model[formItem.prop],
+                  'onUpdate:modelValue': (value: any) => {
+                    props.model[formItem.prop]! = value
+                  },
+                }
+          )
 
-        const formItemAttrs = (
-          Vue2
-            ? {
-                props: { ...option.formItem },
-                scopedSlots: {
-                  label: () => slots[`${formItem.prop}_label`] ? slots[`${formItem.prop}_label`](option) : undefined,
-                  default: () => slots[`${formItem.prop}`] ? slots[`${formItem.prop}`](option) : h(option.is, data),
-                },
-              }
-            : { ...option.formItem }
-        )
+          const labelSlot = slots?.[`${formItem.prop}_label`]
+          const defaultItemSlot = slots?.[`${formItem.prop}`]
 
-        const formItemContent = (
-          Vue2
-            ? undefined
-            : {
-                label: () => slots[`${formItem.prop}_label`] ? slots[`${formItem.prop}_label`](option) : undefined,
-                default: () => slots[`${formItem.prop}`] ? slots[`${formItem.prop}`](option) : h(option.is, data),
-              }
-        )
-        // FIXME el-col must return an array node
-        return h(colComponent, colAttrs, factory([h(formItemComponent, formItemAttrs, formItemContent)]))
-      }))),
-      slots.default && slots.default(),
-    ]))
+          const formItemAttrs = (
+            Vue2
+              ? {
+                  props: { ...option.formItem },
+                  scopedSlots: {
+                    label: () => (typeof labelSlot === 'function' ? labelSlot(option) : undefined),
+                    default: () => (typeof defaultItemSlot === 'function' ? defaultItemSlot(option) : h(option.is, data)),
+                  },
+                }
+              : { ...option.formItem }
+          )
+
+          const formItemContent = (
+            Vue2
+              ? undefined
+              : {
+                  label: () => (typeof labelSlot === 'function' ? labelSlot(option) : undefined),
+                  default: () => (typeof defaultItemSlot === 'function' ? defaultItemSlot(option) : h(option.is, data)),
+                }
+          )
+          // FIXME el-col must return an array node
+          return h(colComponent, colAttrs, factory([h(formItemComponent, formItemAttrs, formItemContent)]))
+        }))),
+      ]
+      if (Array.isArray(defaultSlot))
+        children.push(...defaultSlot)
+      else if (defaultSlot)
+        children.push(defaultSlot)
+      return h(formComponent, formAttrs, factory(children))
+    }
   },
 })
 </script>

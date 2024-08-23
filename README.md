@@ -1,4 +1,4 @@
-## Lazy Tooltip
+## Uni Form
 
 > Starter template to build component library for vue.js 2-3 base on [vitesse-lite](https://github.com/antfu/vitesse-lite).
 
@@ -48,15 +48,6 @@ Vue.use(UniForm)
 
 ```html
 <template>
-  <UniForm max-w-20 :text="text">
-    <el-tooltip
-      class="box-item"
-      effect="dark"
-      :content="text"
-      placement="top-start"
-    >
-      <span inline-block w-full truncate>{{ text }}</span>
-    </el-tooltip>
-  </UniForm>
+  <UniForm />
 </template>
 ```

@@ -15,11 +15,11 @@
       "unplugin-vue-macros/macros-global"
     ],
     "allowJs": true,
-    "declaration": true,
-    "outDir": "dist",
     "strict": true,
     "strictNullChecks": true,
     "noUnusedLocals": true,
+    "declaration": true,
+    "outDir": "dist",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
